@@ -838,7 +838,11 @@
                 if (f.allowed.includes(nextChar) && val === " ") {
                   fErrs.push(`Ação do Documento deslocada para a posição 168 ("${nextChar}"). A posição 167 está em branco e será rejeitada pelo TMS.`);
                 } else {
-                  fErrs.push(`Ação do Documento inválida ("${val}"). O TMS exige: I=Incluir, C=Complementar ou E=Excluir.`);
+                  const ACOES_VALIDAS = { I: 'Incluir', C: 'Complementar', E: 'Excluir' };
+
+                if (!ACOES_VALIDAS[val]) {
+                  fErrs.push(`Ação do Documento inválida ("${val}"). O TMS exige: ` +
+                    Object.entries(ACOES_VALIDAS).map(([k, v]) => `${k}=${v}`).join(', ') + '.');}
                 }
               } else {
                 fErrs.push(`Valor inválido ("${val}"). Valores permitidos: ${f.allowed.join(", ")}.`);
