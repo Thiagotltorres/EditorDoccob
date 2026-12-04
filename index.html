@@ -983,6 +983,13 @@
             work = work.slice(0, 61) + spaceShiftMatch[2] + spaceShiftMatch[3];
           }
 
+          // Preserva o Agente de Cobrança existente (ex: SICREDI, BRADESCO) se já estiver preenchido e válido
+          const existingAgente = work.slice(114, 149);
+          let defaultAgente = "BANCO ITAU S.A.                    ";
+          if (existingAgente.trim() !== "" && !/^\d+$/.test(existingAgente.trim())) {
+            defaultAgente = existingAgente;
+          }
+
           // Caso 1E: Tipo de Cobrança (pos. 59–61) ou Agente de Cobrança (pos. 115–149) totalmente em branco no registro 352
           const curTipoCob = work.slice(58, 61);
           if (curTipoCob.trim() === "") {
@@ -990,7 +997,7 @@
           }
           const curAgente = work.slice(114, 149);
           if (curAgente.trim() === "") {
-            work = work.slice(0, 114) + "BANCO ITAU S.A.                    " + work.slice(149);
+            work = work.slice(0, 114) + padRight(defaultAgente, 35) + work.slice(149);
           }
 
           // Caso 1D: Valores numéricos (ICMS, Juros, Data Limite, Desconto) colados ou deslocados para o Agente de Cobrança
@@ -1006,7 +1013,7 @@
               const juros = clump.slice(15, 30);
               const dtLim = clump.slice(30, 38);
               const desc = clump.slice(38, 53);
-              const agente = "BANCO ITAU S.A.                    "; // 35 chars
+              const agente = padRight(defaultAgente, 35);
               work = work.slice(0, 61) + icms + juros + dtLim + desc + agente;
             } else {
               const numTokens = tailText.match(/\d+/g);
@@ -1015,7 +1022,7 @@
                 const juros = padLeftZeros(numTokens[1], 15);
                 const dtLim = padRight(numTokens[2], 8);
                 const desc = padLeftZeros(numTokens[3], 15);
-                const agente = "BANCO ITAU S.A.                    ";
+                const agente = padRight(defaultAgente, 35);
                 work = work.slice(0, 61) + icms + juros + dtLim + desc + agente;
               }
             }
